@@ -17,6 +17,7 @@ from app.routers import housekeeping
 from app.routers import maintenance
 from app.routers import staff
 from fastapi.middleware.cors import CORSMiddleware
+
 from app.routers import ai_chat
 
 app = FastAPI(
@@ -24,7 +25,17 @@ app = FastAPI(
     description="Smart Resort Booking and Experience Management System",
     version="1.0.0"
 )
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://stay-scape-weld.vercel.app",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 # Register Resort Router
 app.include_router(resort.router)
 app.include_router(room.router)
