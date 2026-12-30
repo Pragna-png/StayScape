@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 export async function getResorts() {
   const response = await fetch(`${API_BASE_URL}/resorts/`);
@@ -11,7 +11,7 @@ export async function getResorts() {
 }
 
 export async function loginUser(email, password) {
-  const response = await fetch("http://127.0.0.1:8000/auth/login", {
+  const response = await fetch(`${API_BASE_URL}/auth/login`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -32,7 +32,7 @@ export async function loginUser(email, password) {
 }
 
 export async function registerUser(userData) {
-  const response = await fetch("http://127.0.0.1:8000/auth/register", {
+  const response = await fetch(`${API_BASE_URL}/auth/register`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -48,10 +48,11 @@ export async function registerUser(userData) {
 
   return data;
 }
+
 export async function getCurrentUser() {
   const token = localStorage.getItem("access_token");
 
-  const response = await fetch("http://127.0.0.1:8000/auth/me", {
+  const response = await fetch(`${API_BASE_URL}/auth/me`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -66,10 +67,9 @@ export async function getCurrentUser() {
 
   return data;
 }
+
 export async function getResortById(resortId) {
-  const response = await fetch(
-    `http://127.0.0.1:8000/resorts/${resortId}`
-  );
+  const response = await fetch(`${API_BASE_URL}/resorts/${resortId}`);
 
   const data = await response.json();
 
@@ -79,9 +79,10 @@ export async function getResortById(resortId) {
 
   return data;
 }
+
 export async function getRoomsByResort(resortId) {
   const response = await fetch(
-    `http://127.0.0.1:8000/rooms/?resort_id=${resortId}`
+    `${API_BASE_URL}/rooms/?resort_id=${resortId}`
   );
 
   const data = await response.json();
@@ -96,7 +97,7 @@ export async function getRoomsByResort(resortId) {
 export async function createBooking(bookingData) {
   const token = localStorage.getItem("access_token");
 
-  const response = await fetch("http://127.0.0.1:8000/bookings/", {
+  const response = await fetch(`${API_BASE_URL}/bookings/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -121,7 +122,7 @@ export async function createBooking(bookingData) {
 export const getMyBookings = async () => {
   const token = localStorage.getItem("access_token");
 
-  const response = await fetch("http://127.0.0.1:8000/bookings/my-bookings/", {
+  const response = await fetch(`${API_BASE_URL}/bookings/my-bookings/`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -130,7 +131,7 @@ export const getMyBookings = async () => {
 
   const data = await response.json();
 
- console.log("My Bookings API Response:", JSON.stringify(data, null, 2));
+  console.log("My Bookings API Response:", JSON.stringify(data, null, 2));
 
   if (!response.ok) {
     const errorMessage =
@@ -142,35 +143,36 @@ export const getMyBookings = async () => {
   }
 
   return Array.isArray(data) ? data : [];
-
 };
+
 export async function cancelBooking(bookingId, cancellationReason) {
-    const token = localStorage.getItem("access_token");
+  const token = localStorage.getItem("access_token");
 
-    const response = await fetch(
-        `http://127.0.0.1:8000/bookings/${bookingId}/cancel?cancellation_reason=${encodeURIComponent(cancellationReason)}`,
-        {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-            },
-        }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        const errorMessage =
-            typeof data.detail === "string"
-                ? data.detail
-                : JSON.stringify(data.detail || data);
-
-        throw new Error(errorMessage || "Booking cancellation failed");
+  const response = await fetch(
+    `${API_BASE_URL}/bookings/${bookingId}/cancel?cancellation_reason=${encodeURIComponent(cancellationReason)}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
     }
+  );
 
-    return data;
+  const data = await response.json();
+
+  if (!response.ok) {
+    const errorMessage =
+      typeof data.detail === "string"
+        ? data.detail
+        : JSON.stringify(data.detail || data);
+
+    throw new Error(errorMessage || "Booking cancellation failed");
+  }
+
+  return data;
 }
+
 export async function getBookingActivity(bookingId) {
   const token = localStorage.getItem("access_token");
 
@@ -191,6 +193,7 @@ export async function getBookingActivity(bookingId) {
 
   return data;
 }
+
 // Submit Resort Review
 export async function submitReview(reviewData) {
   const token = localStorage.getItem("access_token");
@@ -231,6 +234,7 @@ export async function getResortReviews(resortId) {
 
   return data;
 }
+
 // Add Resort to Favorites
 export async function addFavorite(resortId) {
   const token = localStorage.getItem("access_token");
@@ -275,19 +279,17 @@ export async function getFavorites() {
 
   return data;
 }
+
 // Remove Resort from Favorites
 export async function removeFavorite(favoriteId) {
   const token = localStorage.getItem("access_token");
 
-  const response = await fetch(
-    `${API_BASE_URL}/favorites/${favoriteId}`,
-    {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
+  const response = await fetch(`${API_BASE_URL}/favorites/${favoriteId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
   if (!response.ok) {
     const data = await response.json();
@@ -301,6 +303,7 @@ export async function removeFavorite(favoriteId) {
 
   return true;
 }
+
 // Get Resort Gallery Images
 export async function getResortImages(resortId) {
   const response = await fetch(
@@ -330,6 +333,7 @@ export async function getResortAmenities(resortId) {
 
   return data;
 }
+
 // Get Room Details by ID
 export async function getRoomById(roomId) {
   const response = await fetch(`${API_BASE_URL}/rooms/${roomId}`);
@@ -342,6 +346,7 @@ export async function getRoomById(roomId) {
 
   return data;
 }
+
 // Get Customer Notifications
 export async function getNotifications() {
   const token = localStorage.getItem("access_token");
